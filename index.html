@@ -1,0 +1,3172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD Price Predictor &mdash; Live Gold Technical Analysis</title>
+<meta name="description" content="Live XAUUSD spot gold price with RSI, MACD, EMA, ATR, pivot levels, Fibonacci, a technical signal and a risk-managed trade plan.">
+<style>
+/* ============================================================
+   XAUUSD PRICE PREDICTOR
+   All styles are scoped under #xau-tool so the host blog theme
+   is not affected.
+   ============================================================ */
+#xau-tool,
+#xau-tool *,
+#xau-tool *::before,
+#xau-tool *::after { box-sizing: border-box; }
+
+#xau-tool {
+  --bg: #070b11;
+  --panel: #0f1620;
+  --panel-2: #0b121b;
+  --line: #253244;
+  --line-soft: rgba(255,255,255,.07);
+  --text: #f1f5f9;
+  --muted: #a9b7c9;
+  --gold: #f6c453;
+  --gold-soft: rgba(246,196,83,.12);
+  --green: #34d399;
+  --green-soft: rgba(52,211,153,.12);
+  --red: #f87171;
+  --red-soft: rgba(248,113,113,.12);
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --purple: #c084fc;
+  --radius: 18px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 480px at 12% -12%, rgba(246,196,83,.14), transparent 62%),
+    radial-gradient(900px 420px at 102% 0%, rgba(96,165,250,.10), transparent 60%),
+    var(--bg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+#xau-tool h1,
+#xau-tool h2,
+#xau-tool h3,
+#xau-tool p,
+#xau-tool ul,
+#xau-tool li { margin: 0; padding: 0; }
+
+#xau-tool h1 {
+  font-size: clamp(22px, 3.2vw, 30px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  color: var(--text);
+  border: 0;
+}
+
+#xau-tool h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--text);
+  border: 0;
+}
+
+#xau-tool h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: var(--text);
+  border: 0;
+}
+
+#xau-tool p { font-size: 16px; }
+#xau-tool a { color: var(--gold); }
+#xau-tool button {
+  font-family: inherit;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#xau-tool canvas { display: block; max-width: 100%; }
+#xau-tool strong { font-weight: 800; }
+
+.xau-shell {
+  width: 100%;
+  padding: 18px;
+}
+
+.xau-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 2px 0 16px;
+}
+
+.xau-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.xau-logo {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #ffe08a, #d99a17);
+  color: #171006;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: -.5px;
+  box-shadow: 0 10px 26px rgba(246,196,83,.22);
+}
+
+.xau-brand h1 { overflow-wrap: anywhere; }
+
+.xau-brand p {
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.xau-statusline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.xau-dot-status {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 4px rgba(255,255,255,.05);
+}
+
+.xau-statusline.live { color: #86efac; border-color: rgba(52,211,153,.4); }
+.xau-statusline.live .xau-dot-status { background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,.14); }
+.xau-statusline.closed { color: #fde68a; border-color: rgba(251,191,36,.4); }
+.xau-statusline.closed .xau-dot-status { background: var(--amber); box-shadow: 0 0 0 4px rgba(251,191,36,.14); }
+.xau-statusline.error { color: #fca5a5; border-color: rgba(248,113,113,.45); }
+.xau-statusline.error .xau-dot-status { background: var(--red); box-shadow: 0 0 0 4px rgba(248,113,113,.16); }
+.xau-statusline.loading { color: #bfdbfe; border-color: rgba(96,165,250,.4); }
+.xau-statusline.loading .xau-dot-status { background: var(--blue); box-shadow: 0 0 0 4px rgba(96,165,250,.16); }
+
+.xau-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(19,28,40,.96), rgba(10,16,24,.96));
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+
+.xau-hero-main { min-width: 0; }
+
+.xau-kicker {
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.xau-price-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px;
+}
+
+.xau-price {
+  font-size: clamp(46px, 9vw, 74px);
+  font-weight: 900;
+  letter-spacing: -2.5px;
+  line-height: .95;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 34px rgba(246,196,83,.14);
+  overflow-wrap: anywhere;
+}
+
+.xau-price.is-stale { color: #fecaca; }
+
+.xau-change {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.xau-change.up {
+  color: #86efac;
+  border-color: rgba(52,211,153,.4);
+  background: var(--green-soft);
+}
+
+.xau-change.down {
+  color: #fca5a5;
+  border-color: rgba(248,113,113,.4);
+  background: var(--red-soft);
+}
+
+.xau-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.xau-sep { opacity: .5; }
+
+.xau-stale-badge {
+  display: none;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1px solid rgba(248,113,113,.55);
+  border-radius: 8px;
+  background: rgba(248,113,113,.16);
+  color: #fecaca;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+.xau-stale-badge.show { display: inline-flex; }
+
+.xau-hero-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.xau-refresh {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+
+.xau-refresh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xau-refresh-top strong {
+  color: var(--gold);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.xau-progress {
+  height: 8px;
+  margin: 10px 0;
+  border-radius: 999px;
+  background: #1b2634;
+  overflow: hidden;
+}
+
+.xau-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f6c453, #ffe7a6);
+  transition: width .25s linear;
+}
+
+.xau-refresh-note {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.xau-tf-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#xau-tool .xau-tf {
+  flex: 1 1 60px;
+  min-width: 60px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #121b27;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#xau-tool .xau-tf:hover { border-color: rgba(246,196,83,.6); }
+
+#xau-tool .xau-tf[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #151006;
+}
+
+#xau-tool .xau-tf:focus-visible,
+#xau-tool .xau-btn:focus-visible,
+#xau-tool .xau-retry:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.xau-error {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(248,113,113,.5);
+  border-left: 5px solid var(--red);
+  border-radius: 12px;
+  background: rgba(248,113,113,.10);
+  color: #fecaca;
+  font-size: 16px;
+}
+
+.xau-error.show { display: flex; }
+
+.xau-error-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.xau-error-text strong { color: #fff; font-size: 17px; }
+.xau-error-text span { overflow-wrap: anywhere; }
+
+#xau-tool .xau-btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+}
+
+#xau-tool .xau-btn:hover { background: #ffe7a6; }
+
+.xau-chart-card { margin-top: 16px; }
+
+.xau-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(250px, 42vw, 360px);
+  min-width: 0;
+}
+
+#xau-chart {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 12px;
+  background: #070c13;
+}
+
+.xau-chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.xau-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.xau-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xau-legend i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.xau-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.xau-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #101924, #0b121b);
+  box-shadow: 0 10px 30px rgba(0,0,0,.22);
+}
+
+.xau-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.xau-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.xau-card-head h2::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.xau-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0a111a;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.xau-verdict { grid-column: span 12; }
+.xau-plan { grid-column: span 12; }
+.xau-levels { grid-column: span 12; }
+.xau-indicators { grid-column: span 12; }
+.xau-fib { grid-column: span 12; }
+
+.xau-signal {
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.05;
+}
+
+.xau-signal.buy { color: #4ade80; }
+.xau-signal.strong-buy { color: #4ade80; text-shadow: 0 0 26px rgba(74,222,128,.28); }
+.xau-signal.sell { color: #f87171; }
+.xau-signal.strong-sell { color: #f87171; text-shadow: 0 0 26px rgba(248,113,113,.28); }
+.xau-signal.neutral { color: var(--amber); }
+
+.xau-verdict-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+
+.xau-conf {
+  flex: 1 1 180px;
+  min-width: 170px;
+  max-width: 320px;
+}
+
+.xau-conf-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xau-conf-label strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.xau-conf-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #1b2634;
+  overflow: hidden;
+}
+
+.xau-conf-track span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width .4s ease;
+}
+
+.xau-conf-track span.buy { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.xau-conf-track span.sell { background: linear-gradient(90deg, #dc2626, #f87171); }
+.xau-conf-track span.neutral { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+.xau-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.xau-note strong { color: var(--text); }
+
+.xau-reasons {
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.xau-reasons li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #dce7f5;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.xau-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.xau-dot.bull { background: var(--green); box-shadow: 0 0 0 3px rgba(52,211,153,.15); }
+.xau-dot.bear { background: var(--red); box-shadow: 0 0 0 3px rgba(248,113,113,.15); }
+.xau-dot.neutral { background: var(--amber); box-shadow: 0 0 0 3px rgba(251,191,36,.15); }
+
+.xau-plan-side {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0a111a;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.xau-plan-side.long {
+  color: #86efac;
+  border-color: rgba(52,211,153,.45);
+  background: var(--green-soft);
+}
+
+.xau-plan-side.short {
+  color: #fca5a5;
+  border-color: rgba(248,113,113,.45);
+  background: var(--red-soft);
+}
+
+.xau-plan-side.conditional {
+  color: #fde68a;
+  border-color: rgba(251,191,36,.45);
+  background: rgba(251,191,36,.10);
+}
+
+.xau-plan-rows { display: grid; }
+
+.xau-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.xau-plan-row:last-child { border-bottom: 0; }
+
+.xau-plan-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.xau-plan-label .k {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.xau-plan-label .s {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.xau-plan-value {
+  flex: 0 0 auto;
+  text-align: right;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xau-plan-value small {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xau-plan-value.entry { color: var(--gold); }
+.xau-plan-value.sl { color: #fca5a5; }
+.xau-plan-value.tp { color: #86efac; }
+
+.xau-plan-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255,255,255,.12);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.xau-level-group h3 {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.xau-level {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 16px;
+}
+
+.xau-level:last-child { border-bottom: 0; }
+
+.xau-level-name {
+  color: #dce7f5;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.xau-level-price {
+  text-align: right;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.xau-level-dist {
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.xau-level.res .xau-level-price { color: #fca5a5; }
+.xau-level.sup .xau-level-price { color: #86efac; }
+
+.xau-level.is-near {
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 8px;
+  background: rgba(246,196,83,.08);
+}
+
+.xau-ind {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.xau-ind-item {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0a111a;
+}
+
+.xau-ind-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xau-ind-label {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xau-ind-tone { font-size: 16px; font-weight: 800; }
+.xau-ind-tone.bull { color: var(--green); }
+.xau-ind-tone.bear { color: var(--red); }
+.xau-ind-tone.neutral { color: var(--amber); }
+
+.xau-ind-value {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.xau-ind-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.xau-fib-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.xau-fib-col h3 {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.xau-fib-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 16px;
+}
+
+.xau-fib-row:last-child { border-bottom: 0; }
+
+.xau-fib-pct { color: #dce7f5; font-weight: 800; }
+
+.xau-fib-price {
+  text-align: right;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.xau-fib-dist {
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.xau-fib-row.is-near {
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 8px;
+  background: rgba(246,196,83,.08);
+}
+
+.xau-fib-row.is-near .xau-fib-pct { color: var(--gold); }
+
+.xau-footer {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.xau-disclaimer {
+  padding: 16px;
+  border: 1px solid rgba(246,196,83,.45);
+  border-radius: 14px;
+  background: rgba(246,196,83,.07);
+  color: #f5e6bd;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.xau-disclaimer strong { color: var(--gold); }
+
+.xau-foot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.xau-foot-meta strong { color: var(--text); }
+
+.xau-method {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.xau-method strong { color: var(--text); }
+
+@media (min-width: 900px) {
+  .xau-verdict { grid-column: span 7; }
+  .xau-plan { grid-column: span 5; }
+  .xau-levels { grid-column: span 6; }
+  .xau-indicators { grid-column: span 6; }
+  .xau-fib { grid-column: span 12; }
+}
+
+@media (min-width: 700px) {
+  .xau-fib-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 820px) {
+  .xau-hero { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .xau-shell { padding: 12px; }
+  .xau-hero { padding: 16px; }
+  .xau-card { padding: 15px; }
+  .xau-header { padding-bottom: 12px; }
+  .xau-logo { width: 42px; height: 42px; border-radius: 12px; font-size: 16px; }
+  .xau-price { letter-spacing: -1.5px; }
+}
+
+@media (max-width: 380px) {
+  .xau-ind { grid-template-columns: 1fr; }
+  .xau-level { grid-template-columns: minmax(0, 1fr) auto; }
+  .xau-level-dist { grid-column: 2; }
+  .xau-fib-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .xau-fib-dist { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xau-tool *,
+  #xau-tool *::before,
+  #xau-tool *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="xau-tool">
+  <div class="xau-shell">
+
+    <header class="xau-header">
+      <div class="xau-brand">
+        <div class="xau-logo" aria-hidden="true">Au</div>
+        <div>
+          <h1>XAUUSD Price Predictor</h1>
+          <p>Spot Gold / US Dollar &middot; Technical analysis</p>
+        </div>
+      </div>
+      <div id="xau-status" class="xau-statusline loading" role="status" aria-live="polite">
+        <span id="xau-status-dot" class="xau-dot-status" aria-hidden="true"></span>
+        <span id="xau-status-text">Connecting&hellip;</span>
+      </div>
+    </header>
+
+    <section class="xau-hero" aria-label="Live XAUUSD price">
+      <div class="xau-hero-main">
+        <div class="xau-kicker">XAU/USD &middot; Spot</div>
+        <div class="xau-price-row">
+          <div id="xau-price" class="xau-price" aria-live="polite" aria-atomic="true">&mdash;</div>
+          <span id="xau-stale" class="xau-stale-badge">STALE DATA</span>
+          <div id="xau-change" class="xau-change">&mdash;</div>
+        </div>
+        <div class="xau-sub">
+          <span id="xau-tick-time">Waiting for data&hellip;</span>
+          <span class="xau-sep" aria-hidden="true">&bull;</span>
+          <span id="xau-source-short">Dukascopy bid feed</span>
+        </div>
+      </div>
+
+      <div class="xau-hero-side">
+        <div class="xau-refresh">
+          <div class="xau-refresh-top">
+            <span>Live price refresh</span>
+            <strong id="xau-countdown">30s</strong>
+          </div>
+          <div class="xau-progress" aria-hidden="true">
+            <span id="xau-progress-bar"></span>
+          </div>
+          <div class="xau-refresh-note">Price every 30 seconds &middot; candles refresh when a candle closes</div>
+        </div>
+
+        <div class="xau-tf-wrap" role="group" aria-label="Chart timeframe">
+          <button type="button" class="xau-tf" data-tf="15m" aria-pressed="false">15m</button>
+          <button type="button" class="xau-tf" data-tf="1h" aria-pressed="true">1H</button>
+          <button type="button" class="xau-tf" data-tf="4h" aria-pressed="false">4H</button>
+          <button type="button" class="xau-tf" data-tf="1d" aria-pressed="false">1D</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="xau-error" class="xau-error" role="alert">
+      <div class="xau-error-text">
+        <strong>Data error</strong>
+        <span id="xau-error-msg">The live feed could not be reached.</span>
+      </div>
+      <button type="button" id="xau-retry" class="xau-btn">Retry now</button>
+    </div>
+
+    <section class="xau-card xau-chart-card" aria-labelledby="xau-chart-title">
+      <div class="xau-card-head">
+        <h2 id="xau-chart-title">Price chart</h2>
+        <div class="xau-legend" aria-hidden="true">
+          <span><i style="background:#f6c453"></i>Price</span>
+          <span><i style="background:#60a5fa"></i>EMA 20</span>
+          <span><i style="background:#c084fc"></i>EMA 50</span>
+          <span><i style="background:#34d399"></i>Support</span>
+          <span><i style="background:#f87171"></i>Resistance</span>
+        </div>
+      </div>
+      <div class="xau-chart-wrap">
+        <canvas id="xau-chart" role="img" aria-label="XAUUSD close price chart with EMA 20, EMA 50 and support and resistance lines"></canvas>
+      </div>
+      <div class="xau-chart-foot">
+        <span id="xau-chart-range">&mdash;</span>
+        <span>Close prices &middot; key levels marked</span>
+      </div>
+    </section>
+
+    <div class="xau-grid">
+
+      <section class="xau-card xau-verdict" aria-labelledby="xau-verdict-title">
+        <div class="xau-card-head">
+          <h2 id="xau-verdict-title">Technical analysis signal</h2>
+          <span id="xau-verdict-tf" class="xau-chip">1H</span>
+        </div>
+        <div class="xau-verdict-head">
+          <div id="xau-signal" class="xau-signal neutral">Waiting&hellip;</div>
+          <div class="xau-conf">
+            <div class="xau-conf-label">
+              <span>Confidence</span>
+              <strong id="xau-conf-value">&mdash;</strong>
+            </div>
+            <div class="xau-conf-track" role="img" aria-label="Signal confidence">
+              <span id="xau-conf-bar" class="neutral"></span>
+            </div>
+          </div>
+        </div>
+        <p id="xau-verdict-note" class="xau-note">Technical analysis signal &mdash; not a guarantee. Based on the last closed candle.</p>
+        <ul id="xau-reasons" class="xau-reasons">
+          <li><span class="xau-dot neutral" aria-hidden="true"></span><span>Waiting for candle data&hellip;</span></li>
+        </ul>
+      </section>
+
+      <section class="xau-card xau-plan" aria-labelledby="xau-plan-title">
+        <div class="xau-card-head">
+          <h2 id="xau-plan-title">Trade plan</h2>
+          <span id="xau-plan-side" class="xau-plan-side">&mdash;</span>
+        </div>
+        <p id="xau-plan-note" class="xau-note">Waiting for enough data to build a plan.</p>
+        <div id="xau-plan-rows" class="xau-plan-rows"></div>
+        <div id="xau-plan-foot" class="xau-plan-foot">Stop loss uses 1.5&times;ATR or the nearest 50-candle swing, whichever is closer (minimum 0.5&times;ATR). Minimum reward-to-risk is 1:1.5.</div>
+      </section>
+
+      <section class="xau-card xau-levels" aria-labelledby="xau-levels-title">
+        <div class="xau-card-head">
+          <h2 id="xau-levels-title">Support &amp; resistance</h2>
+          <span class="xau-chip">Nearest first</span>
+        </div>
+        <div class="xau-level-group">
+          <h3>Resistance above price</h3>
+          <div id="xau-res"></div>
+          <h3>Support below price</h3>
+          <div id="xau-sup"></div>
+        </div>
+        <p id="xau-pivot-note" class="xau-note">Daily pivots use the previous completed daily candle.</p>
+      </section>
+
+      <section class="xau-card xau-indicators" aria-labelledby="xau-ind-title">
+        <div class="xau-card-head">
+          <h2 id="xau-ind-title">Indicators</h2>
+          <span id="xau-ind-tf" class="xau-chip">1H</span>
+        </div>
+        <div id="xau-ind-grid" class="xau-ind"></div>
+        <p id="xau-volume-note" class="xau-note">Tick volume is shown when the feed supplies it. Spot gold has no centralized volume.</p>
+      </section>
+
+      <section class="xau-card xau-fib" aria-labelledby="xau-fib-title">
+        <div class="xau-card-head">
+          <h2 id="xau-fib-title">Fibonacci levels</h2>
+          <span id="xau-fib-bias" class="xau-chip">&mdash;</span>
+        </div>
+        <p id="xau-fib-note" class="xau-note">Measured from the swing high and low of the last 50 candles.</p>
+        <div class="xau-fib-grid">
+          <div class="xau-fib-col">
+            <h3>Retracements</h3>
+            <div id="xau-fib-ret"></div>
+          </div>
+          <div class="xau-fib-col">
+            <h3>Extensions</h3>
+            <div id="xau-fib-ext"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="xau-footer">
+      <div class="xau-disclaimer">
+        <strong>Risk notice:</strong>
+        <p>For educational purposes only. Not financial advice. Trading gold involves high risk. Predictions are based on technical indicators and are not guaranteed.</p>
+      </div>
+      <div class="xau-foot-meta">
+        <span>Last updated: <strong id="xau-last-updated">&mdash;</strong></span>
+        <span>Last candle close: <strong id="xau-candle-close">&mdash;</strong></span>
+        <span>Source: <strong>Dukascopy Bank SA &mdash; XAU/USD bid</strong></span>
+        <span>1 pip = $0.01</span>
+      </div>
+      <p class="xau-method">
+        <strong>Method:</strong> RSI 14 (Wilder), MACD 12/26/9, EMA 20/50/200, SMA 50, ATR 14 (Wilder), classic daily pivots, 50-candle swing levels, Fibonacci retracements and extensions. The signal is a weighted technical score, not a forecast. Times are shown in your local timezone.
+      </p>
+    </footer>
+
+    <noscript>
+      <p style="padding:16px;color:#fecaca;">This tool needs JavaScript enabled to load live gold prices.</p>
+    </noscript>
+
+  </div>
+</div>
+
+<script>
+
+(function () {
+  "use strict";
+
+  /* ============================================================
+     API CONFIGURATION
+     ------------------------------------------------------------
+     This tool uses the free Dukascopy public chart feed. That
+     feed needs NO API key, so API_KEY is intentionally empty.
+     If you replace fetchSeries() with a key-based provider, put
+     its key in this one clearly labelled constant.
+     ============================================================ */
+  const API_KEY = "";
+
+  const DATA_SOURCE = "Dukascopy Bank SA \u2014 XAU/USD bid";
+  const FEED_BASE = "https://freeserv.dukascopy.com/2.0/index.php";
+  const REQUEST_LIMIT = 300;
+  const LIVE_REFRESH_MS = 30000;
+  const JSONP_TIMEOUT_MS = 20000;
+  const PIP_SIZE = 0.01;
+
+  const TF = {
+    "15m": { label: "15m", interval: "15MIN", ms: 15 * 60 * 1000 },
+    "1h":  { label: "1H",  interval: "1HOUR", ms: 60 * 60 * 1000 },
+    "4h":  { label: "4H",  interval: "4HOUR", ms: 4 * 60 * 60 * 1000 },
+    "1d":  { label: "1D",  interval: "1DAY",  ms: 24 * 60 * 60 * 1000 }
+  };
+  const DEFAULT_TF = "1h";
+
+  const state = {
+    tf: DEFAULT_TF,
+    candles: [],
+    lastCandleT: 0,
+    live: null,
+    liveAt: 0,
+    prev24: null,
+    daily: [],
+    errors: { live: null, candles: null, daily: null, hourly: null },
+    loading: true,
+    liveBusy: false,
+    nextLiveAt: Date.now() + LIVE_REFRESH_MS,
+    lastAnalysis: null,
+    candleReq: 0,
+    timers: {
+      live: null,
+      candle: null,
+      daily: null,
+      hourly: null,
+      candleRetry: null,
+      dailyRetry: null,
+      hourlyRetry: null
+    }
+  };
+
+  state.dailyBusy = false;
+  state.hourlyBusy = false;
+
+  /* ---------- Small helpers ---------- */
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function isNum(v) {
+    return typeof v === "number" && Number.isFinite(v);
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function round2(v) {
+    return isNum(v) ? Math.round((v + Number.EPSILON) * 100) / 100 : null;
+  }
+
+  function fmt2(v) {
+    return isNum(v)
+      ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : "\u2014";
+  }
+
+  function fmtSigned(v) {
+    if (!isNum(v)) return "\u2014";
+    return (v >= 0 ? "+" : "") + fmt2(v);
+  }
+
+  function fmtPct(v) {
+    if (!isNum(v)) return "\u2014";
+    return (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+
+  function fmtTime(ms, withZone) {
+    if (!isNum(ms)) return "\u2014";
+    try {
+      const opts = {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      };
+      if (withZone) opts.timeZoneName = "short";
+      return new Date(ms).toLocaleTimeString([], opts);
+    } catch (e) {
+      return new Date(ms).toISOString().slice(11, 19) + " UTC";
+    }
+  }
+
+  function fmtShortTime(ms) {
+    if (!isNum(ms)) return "\u2014";
+    try {
+      return new Date(ms).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    } catch (e) {
+      return new Date(ms).toISOString().slice(11, 16);
+    }
+  }
+
+  function fmtDate(ms) {
+    if (!isNum(ms)) return "\u2014";
+    try {
+      return new Date(ms).toLocaleDateString([], {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    } catch (e) {
+      return new Date(ms).toISOString().slice(0, 10);
+    }
+  }
+
+  function pips(diff) {
+    return isNum(diff) ? Math.round(Math.abs(diff) / PIP_SIZE) : 0;
+  }
+
+  function humanAge(ms) {
+    if (!isNum(ms)) return "";
+    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return sec + "s ago";
+    if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+    if (sec < 86400) {
+      return Math.floor(sec / 3600) + "h " + Math.floor((sec % 3600) / 60) + "m ago";
+    }
+    return Math.floor(sec / 86400) + "d ago";
+  }
+
+  function setStatus(text, tone) {
+    const el = $("xau-status");
+    const txt = $("xau-status-text");
+    if (!el || !txt) return;
+    el.className = "xau-statusline " + tone;
+    txt.textContent = text;
+  }
+
+  /* ---------- JSONP loader ---------- */
+
+  let jsonpSeq = 0;
+
+  function jsonpRequest(url) {
+    return new Promise(function (resolve, reject) {
+      const cb = "__xauJsonp" + (++jsonpSeq) + "_" + Date.now().toString(36);
+      const script = document.createElement("script");
+      let settled = false;
+      let timer = null;
+
+      function cleanup() {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      function fail(message) {
+        if (settled) return;
+        cleanup();
+        reject(new Error(message));
+      }
+
+      window[cb] = function (payload) {
+        if (settled) return;
+        cleanup();
+        resolve(payload);
+      };
+
+      timer = setTimeout(function () {
+        fail("The data feed did not respond in time.");
+      }, JSONP_TIMEOUT_MS);
+
+      script.onerror = function () {
+        fail("The data feed could not be reached.");
+      };
+      script.async = true;
+      script.src = url + "&jsonp=" + encodeURIComponent(cb);
+      document.head.appendChild(script);
+    });
+  }
+
+  function buildFeedUrl(interval) {
+    return FEED_BASE +
+      "?path=chart/json3" +
+      "&instrument=XAU/USD" +
+      "&offer_side=B" +
+      "&interval=" + encodeURIComponent(interval) +
+      "&splits=true" +
+      "&stocks=true" +
+      "&limit=" + REQUEST_LIMIT +
+      "&time_direction=P" +
+      "&timestamp=" + Date.now();
+  }
+
+  function parseRows(payload) {
+    if (!Array.isArray(payload)) {
+      throw new Error("Unexpected data format from the feed.");
+    }
+
+    const rows = [];
+    for (let i = 0; i < payload.length; i++) {
+      const r = payload[i];
+      if (!Array.isArray(r) || r.length < 5) continue;
+
+      const t = Number(r[0]);
+      const o = Number(r[1]);
+      const h = Number(r[2]);
+      const l = Number(r[3]);
+      const c = Number(r[4]);
+      if (![t, o, h, l, c].every(Number.isFinite)) continue;
+      if (o <= 0 || h <= 0 || l <= 0 || c <= 0) continue;
+      if (c < 100 || c > 100000) continue;
+      if (h < l) continue;
+      if (h < Math.max(o, c) - 1e-9) continue;
+      if (l > Math.min(o, c) + 1e-9) continue;
+
+      const v = Number(r[5]);
+      rows.push({
+        t: t,
+        o: o,
+        h: h,
+        l: l,
+        c: c,
+        v: Number.isFinite(v) && v >= 0 ? v : null
+      });
+    }
+
+    if (!rows.length) {
+      throw new Error("The feed returned no valid candles.");
+    }
+
+    rows.sort(function (a, b) { return a.t - b.t; });
+
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (out.length && out[out.length - 1].t === rows[i].t) {
+        out[out.length - 1] = rows[i];
+      } else {
+        out.push(rows[i]);
+      }
+    }
+    return out;
+  }
+
+  async function fetchSeries(interval) {
+    const raw = await jsonpRequest(buildFeedUrl(interval));
+    return parseRows(raw);
+  }
+
+  function completedBars(rows, intervalMs, now) {
+    const cutoff = (now || Date.now()) + 1500;
+    const complete = rows.filter(function (b) {
+      return b.t + intervalMs <= cutoff;
+    });
+    return complete.slice(-REQUEST_LIMIT);
+  }
+
+  /* ---------- Data loaders ---------- */
+
+  async function loadLive() {
+    if (state.liveBusy) return;
+    state.liveBusy = true;
+    setStatus("Refreshing live price\u2026", "loading");
+
+    try {
+      const rows = await fetchSeries("1MIN");
+      const last = rows[rows.length - 1];
+      state.live = { price: last.c, t: last.t };
+      state.liveAt = Date.now();
+      state.errors.live = null;
+    } catch (err) {
+      state.errors.live = err.message || "Live price request failed.";
+    } finally {
+      state.liveBusy = false;
+      state.nextLiveAt = Date.now() + LIVE_REFRESH_MS;
+      renderAll();
+    }
+  }
+
+  async function loadCandles(tf, force) {
+    const meta = TF[tf];
+    if (!meta) return;
+
+    const req = ++state.candleReq;
+    if (state.timers.candleRetry) {
+      clearTimeout(state.timers.candleRetry);
+      state.timers.candleRetry = null;
+    }
+
+    try {
+      const rows = await fetchSeries(meta.interval);
+      if (req !== state.candleReq || tf !== state.tf) return;
+
+      const bars = completedBars(rows, meta.ms);
+      if (bars.length < 20) {
+        throw new Error("Not enough candle data was returned.");
+      }
+
+      const newest = bars[bars.length - 1].t;
+      if (!force && state.candles.length && newest <= state.lastCandleT) {
+        state.errors.candles = null;
+        return;
+      }
+
+      state.candles = bars;
+      state.lastCandleT = newest;
+      state.errors.candles = null;
+    } catch (err) {
+      if (req === state.candleReq && tf === state.tf) {
+        state.errors.candles = err.message || "Candle request failed.";
+        state.timers.candleRetry = setTimeout(function () {
+          if (state.tf === tf) loadCandles(tf, false);
+        }, 60000);
+      }
+    } finally {
+      if (req === state.candleReq) {
+        state.loading = false;
+        renderAll();
+      }
+    }
+  }
+
+  async function loadDaily() {
+    if (state.dailyBusy) return;
+    state.dailyBusy = true;
+
+    try {
+      const rows = await fetchSeries("1DAY");
+      const bars = completedBars(rows, TF["1d"].ms);
+      if (bars.length < 1) {
+        throw new Error("No completed daily candle is available yet.");
+      }
+      state.daily = bars;
+      state.errors.daily = null;
+    } catch (err) {
+      state.errors.daily = err.message || "Daily pivot request failed.";
+      if (state.timers.dailyRetry) clearTimeout(state.timers.dailyRetry);
+      state.timers.dailyRetry = setTimeout(function () {
+        loadDaily();
+      }, 300000);
+    } finally {
+      state.dailyBusy = false;
+      renderAll();
+    }
+  }
+
+  async function loadHourly() {
+    if (state.hourlyBusy) return;
+    state.hourlyBusy = true;
+
+    try {
+      const rows = await fetchSeries("1HOUR");
+      const bars = completedBars(rows, TF["1h"].ms);
+      if (bars.length < 2) {
+        throw new Error("Not enough hourly data for the 24-hour change.");
+      }
+
+      const target = Date.now() - 24 * 60 * 60 * 1000;
+      let ref = bars[0];
+      for (let i = 0; i < bars.length; i++) {
+        if (bars[i].t <= target) ref = bars[i];
+      }
+      state.prev24 = ref;
+      state.errors.hourly = null;
+    } catch (err) {
+      state.errors.hourly = err.message || "24-hour reference request failed.";
+      if (state.timers.hourlyRetry) clearTimeout(state.timers.hourlyRetry);
+      state.timers.hourlyRetry = setTimeout(function () {
+        loadHourly();
+      }, 300000);
+    } finally {
+      state.hourlyBusy = false;
+      renderAll();
+    }
+  }
+
+  async function loadAll() {
+    if (!state.candles.length && !state.live) state.loading = true;
+    renderAll();
+
+    await Promise.allSettled([
+      loadLive(),
+      loadCandles(state.tf, true),
+      loadDaily(),
+      loadHourly()
+    ]);
+
+    state.loading = false;
+    renderAll();
+  }
+
+  /* ---------- Refresh scheduling ---------- */
+
+  function msToNextBoundary(intervalMs, bufferMs) {
+    const now = Date.now();
+    const next = Math.floor(now / intervalMs) * intervalMs + intervalMs + bufferMs;
+    return Math.max(1000, next - now);
+  }
+
+  function scheduleLive() {
+    if (state.timers.live) clearTimeout(state.timers.live);
+    const delay = Math.max(1000, state.nextLiveAt - Date.now());
+    state.timers.live = setTimeout(async function () {
+      if (state.liveBusy) {
+        state.nextLiveAt = Date.now() + 2000;
+      } else {
+        await loadLive();
+      }
+      scheduleLive();
+    }, delay);
+  }
+
+  function scheduleCandleRefresh() {
+    if (state.timers.candle) clearTimeout(state.timers.candle);
+    const meta = TF[state.tf];
+    const delay = msToNextBoundary(meta.ms, 5000);
+    state.timers.candle = setTimeout(async function () {
+      await loadCandles(state.tf, false);
+      scheduleCandleRefresh();
+    }, delay);
+  }
+
+  function scheduleDailyRefresh() {
+    if (state.timers.daily) clearTimeout(state.timers.daily);
+    const now = new Date();
+    const next = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + 1,
+      0, 5, 0
+    );
+    const delay = Math.max(60000, next - Date.now());
+    state.timers.daily = setTimeout(async function () {
+      await loadDaily();
+      scheduleDailyRefresh();
+    }, delay);
+  }
+
+  function scheduleHourlyRefresh() {
+    if (state.timers.hourly) clearTimeout(state.timers.hourly);
+    const delay = msToNextBoundary(TF["1h"].ms, 20000);
+    state.timers.hourly = setTimeout(async function () {
+      await loadHourly();
+      scheduleHourlyRefresh();
+    }, delay);
+  }
+
+  function updateCountdown() {
+    const el = $("xau-countdown");
+    const bar = $("xau-progress-bar");
+    if (!el || !bar) return;
+
+    if (state.liveBusy) {
+      el.textContent = "Updating\u2026";
+      bar.style.width = "100%";
+      return;
+    }
+
+    const remain = Math.max(0, state.nextLiveAt - Date.now());
+    el.textContent = Math.ceil(remain / 1000) + "s";
+    bar.style.width = clamp((remain / LIVE_REFRESH_MS) * 100, 0, 100) + "%";
+  }
+
+  /* ============================================================
+     INDICATORS
+     Every function below is commented and returns null where a
+     value cannot be calculated, so the UI can show a dash.
+     ============================================================ */
+
+  /**
+   * Exponential moving average.
+   * Seeds with the simple average of the first `period` values, then
+   * applies the standard smoothing factor 2 / (period + 1).
+   */
+  function ema(values, period) {
+    const out = new Array(values.length).fill(null);
+    if (!Array.isArray(values) || period <= 0 || values.length < period) return out;
+
+    let sum = 0;
+    for (let i = 0; i < period; i++) {
+      if (!isNum(values[i])) return out;
+      sum += values[i];
+    }
+
+    let prev = sum / period;
+    out[period - 1] = prev;
+    const k = 2 / (period + 1);
+
+    for (let i = period; i < values.length; i++) {
+      if (!isNum(values[i])) continue;
+      prev = values[i] * k + prev * (1 - k);
+      out[i] = prev;
+    }
+    return out;
+  }
+
+  /**
+   * Simple moving average using a rolling sum.
+   */
+  function sma(values, period) {
+    const out = new Array(values.length).fill(null);
+    if (!Array.isArray(values) || period <= 0 || values.length < period) return out;
+
+    let sum = 0;
+    for (let i = 0; i < values.length; i++) {
+      sum += values[i];
+      if (i >= period) sum -= values[i - period];
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+
+  /**
+   * RSI 14 using Wilder's smoothing.
+   * The first value is seeded from the average gain/loss over the first
+   * 14 changes, then each next value uses Wilder's recursive average.
+   * Always returns a number from 0 to 100 (50 when there is no movement).
+   */
+  function rsiWilder(closes, period) {
+    period = period || 14;
+    const out = new Array(closes.length).fill(null);
+    if (closes.length <= period) return out;
+
+    let gain = 0;
+    let loss = 0;
+    for (let i = 1; i <= period; i++) {
+      const d = closes[i] - closes[i - 1];
+      if (d > 0) gain += d;
+      else loss -= d;
+    }
+
+    let avgGain = gain / period;
+    let avgLoss = loss / period;
+
+    function toRsi(g, l) {
+      if (g === 0 && l === 0) return 50;
+      if (l === 0) return 100;
+      if (g === 0) return 0;
+      return clamp(100 - 100 / (1 + g / l), 0, 100);
+    }
+
+    out[period] = toRsi(avgGain, avgLoss);
+
+    for (let i = period + 1; i < closes.length; i++) {
+      const d = closes[i] - closes[i - 1];
+      const g = d > 0 ? d : 0;
+      const l = d < 0 ? -d : 0;
+      avgGain = (avgGain * (period - 1) + g) / period;
+      avgLoss = (avgLoss * (period - 1) + l) / period;
+      out[i] = toRsi(avgGain, avgLoss);
+    }
+    return out;
+  }
+
+  /**
+   * MACD 12/26/9.
+   * The MACD line is EMA(12) minus EMA(26). The signal line is an
+   * EMA(9) of the defined MACD values. The histogram is MACD minus signal.
+   */
+  function macd(closes, fastPeriod, slowPeriod, signalPeriod) {
+    const fast = ema(closes, fastPeriod);
+    const slow = ema(closes, slowPeriod);
+    const line = new Array(closes.length).fill(null);
+    const defined = [];
+
+    for (let i = 0; i < closes.length; i++) {
+      if (isNum(fast[i]) && isNum(slow[i])) {
+        line[i] = fast[i] - slow[i];
+        defined.push(line[i]);
+      }
+    }
+
+    const signalCompact = ema(defined, signalPeriod);
+    const signalLine = new Array(closes.length).fill(null);
+    const hist = new Array(closes.length).fill(null);
+
+    let j = 0;
+    for (let i = 0; i < closes.length; i++) {
+      if (line[i] == null) continue;
+      if (isNum(signalCompact[j])) {
+        signalLine[i] = signalCompact[j];
+        hist[i] = line[i] - signalCompact[j];
+      }
+      j++;
+    }
+
+    return { line: line, signal: signalLine, hist: hist };
+  }
+
+  /**
+   * ATR 14 using Wilder's smoothing.
+   * True range is max(high-low, |high-prevClose|, |low-prevClose|).
+   * The first ATR is the average of the first 14 true ranges, then it
+   * uses the recursive Wilder average.
+   */
+  function atrWilder(bars, period) {
+    period = period || 14;
+    const out = new Array(bars.length).fill(null);
+    if (bars.length < period + 1) return out;
+
+    const tr = [];
+    for (let i = 1; i < bars.length; i++) {
+      const b = bars[i];
+      const p = bars[i - 1];
+      tr.push(Math.max(
+        b.h - b.l,
+        Math.abs(b.h - p.c),
+        Math.abs(b.l - p.c)
+      ));
+    }
+
+    let sum = 0;
+    for (let i = 0; i < period; i++) sum += tr[i];
+    let atr = sum / period;
+    out[period] = atr;
+
+    for (let i = period; i < tr.length; i++) {
+      atr = (atr * (period - 1) + tr[i]) / period;
+      out[i + 1] = atr;
+    }
+    return out;
+  }
+
+  /**
+   * Highest high and lowest low of the last `lookback` candles.
+   * `up` is true when the low happened before the high, which is the
+   * direction used to measure Fibonacci retracements.
+   */
+  function swingHighLow(bars, lookback) {
+    const slice = bars.slice(-lookback);
+    if (!slice.length) return null;
+
+    let high = -Infinity;
+    let low = Infinity;
+    let highIdx = 0;
+    let lowIdx = 0;
+
+    for (let i = 0; i < slice.length; i++) {
+      if (slice[i].h > high) { high = slice[i].h; highIdx = i; }
+      if (slice[i].l < low) { low = slice[i].l; lowIdx = i; }
+    }
+
+    return {
+      high: high,
+      low: low,
+      highT: slice[highIdx].t,
+      lowT: slice[lowIdx].t,
+      highIdx: highIdx,
+      lowIdx: lowIdx,
+      count: slice.length,
+      up: lowIdx <= highIdx
+    };
+  }
+
+  /**
+   * Classic daily pivot points from the previous completed daily candle.
+   * P = (H + L + C) / 3
+   * R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L)
+   * R3 = H + 2(P - L), S3 = L - 2(H - P)
+   */
+  function classicPivots(day) {
+    if (!day || !isNum(day.h) || !isNum(day.l) || !isNum(day.c)) return null;
+    const p = (day.h + day.l + day.c) / 3;
+    const range = day.h - day.l;
+    return {
+      p: p,
+      r1: 2 * p - day.l,
+      s1: 2 * p - day.h,
+      r2: p + range,
+      s2: p - range,
+      r3: day.h + 2 * (p - day.l),
+      s3: day.l - 2 * (day.h - p),
+      day: day
+    };
+  }
+
+  /**
+   * Fibonacci retracements (23.6, 38.2, 50, 61.8, 78.6) and extensions
+   * (127.2, 161.8) measured from the 50-candle swing.
+   * In an up swing retracements are below the high; in a down swing they
+   * are above the low. Extensions project beyond the swing extreme.
+   */
+  function fibLevels(swing) {
+    if (!swing || !isNum(swing.high) || !isNum(swing.low) || swing.high <= swing.low) {
+      return null;
+    }
+
+    const range = swing.high - swing.low;
+    const up = swing.up;
+
+    const rets = [23.6, 38.2, 50, 61.8, 78.6].map(function (ratio) {
+      return {
+        ratio: ratio,
+        kind: "ret",
+        price: up
+          ? swing.high - range * ratio / 100
+          : swing.low + range * ratio / 100
+      };
+    });
+
+    const exts = [127.2, 161.8].map(function (ratio) {
+      return {
+        ratio: ratio,
+        kind: "ext",
+        price: up
+          ? swing.high + range * (ratio - 100) / 100
+          : swing.low - range * (ratio - 100) / 100
+      };
+    });
+
+    return {
+      up: up,
+      range: range,
+      high: swing.high,
+      low: swing.low,
+      rets: rets,
+      exts: exts,
+      all: rets.concat(exts)
+    };
+  }
+
+  /**
+   * Merge pivot levels and swing levels, then split them by the current
+   * price. Levels above price are resistance, levels below are support.
+   * Each group is sorted nearest-first.
+   */
+  function buildLevels(price, pivots, swing) {
+    const raw = [];
+
+    function add(name, value) {
+      if (isNum(value)) raw.push({ name: name, value: value });
+    }
+
+    if (pivots) {
+      add("R1", pivots.r1);
+      add("R2", pivots.r2);
+      add("R3", pivots.r3);
+      add("Pivot", pivots.p);
+      add("S1", pivots.s1);
+      add("S2", pivots.s2);
+      add("S3", pivots.s3);
+    }
+    if (swing) {
+      add("Swing high", swing.high);
+      add("Swing low", swing.low);
+    }
+
+    raw.sort(function (a, b) { return b.value - a.value; });
+
+    const merged = [];
+    for (let i = 0; i < raw.length; i++) {
+      const lv = raw[i];
+      const found = merged.find(function (x) {
+        return Math.abs(x.value - lv.value) < 0.01;
+      });
+      if (found) {
+        if (found.names.indexOf(lv.name) === -1) found.names.push(lv.name);
+      } else {
+        merged.push({ value: lv.value, names: [lv.name] });
+      }
+    }
+
+    const res = merged
+      .filter(function (x) { return x.value > price + 1e-9; })
+      .sort(function (a, b) { return a.value - b.value; });
+
+    const sup = merged
+      .filter(function (x) { return x.value < price - 1e-9; })
+      .sort(function (a, b) { return b.value - a.value; });
+
+    return {
+      all: merged,
+      res: res,
+      sup: sup,
+      pivot: pivots ? pivots.p : null
+    };
+  }
+
+  /**
+   * Build every indicator value used by the cards and the signal engine.
+   */
+  function computeIndicators(bars) {
+    const closes = bars.map(function (b) { return b.c; });
+    const n = bars.length;
+    const i = n - 1;
+    const price = closes[i];
+
+    const ema20 = ema(closes, 20);
+    const ema50 = ema(closes, 50);
+    const ema200 = ema(closes, 200);
+    const sma50 = sma(closes, 50);
+    const rsi = rsiWilder(closes, 14);
+    const macdRes = macd(closes, 12, 26, 9);
+    const atr = atrWilder(bars, 14);
+    const swing = swingHighLow(bars, 50);
+
+    const ema50Slope = (i >= 5 && isNum(ema50[i]) && isNum(ema50[i - 5]))
+      ? ema50[i] - ema50[i - 5]
+      : null;
+
+    const vols = [];
+    for (let j = Math.max(0, n - 20); j < n; j++) {
+      if (isNum(bars[j].v)) vols.push(bars[j].v);
+    }
+    const volAvg20 = vols.length
+      ? vols.reduce(function (a, b) { return a + b; }, 0) / vols.length
+      : null;
+    const lastVol = isNum(bars[i].v) ? bars[i].v : null;
+    const volRatio = (isNum(volAvg20) && volAvg20 > 0 && isNum(lastVol))
+      ? lastVol / volAvg20
+      : null;
+
+    const histPrev = (i > 0 && isNum(macdRes.hist[i - 1])) ? macdRes.hist[i - 1] : null;
+
+    let trendScore = 0;
+    if (isNum(ema50[i])) trendScore += price > ema50[i] ? 1.5 : -1.5;
+    if (isNum(ema200[i])) trendScore += price > ema200[i] ? 1 : -1;
+    if (isNum(ema50[i]) && isNum(ema200[i])) {
+      trendScore += ema50[i] > ema200[i] ? 0.5 : -0.5;
+    }
+    if (isNum(ema50Slope)) trendScore += ema50Slope > 0 ? 0.5 : -0.5;
+    trendScore = clamp(trendScore, -3, 3);
+
+    let trend = "Mixed";
+    if (trendScore >= 2) trend = "Bullish";
+    else if (trendScore <= -2) trend = "Bearish";
+    else if (trendScore > 0.25) trend = "Bullish bias";
+    else if (trendScore < -0.25) trend = "Bearish bias";
+
+    return {
+      bars: bars,
+      closes: closes,
+      n: n,
+      price: price,
+      lastBar: bars[i],
+      ema20: ema20[i],
+      ema50: ema50[i],
+      ema200: ema200[i],
+      sma50: sma50[i],
+      ema20Series: ema20,
+      ema50Series: ema50,
+      ema200Series: ema200,
+      rsi: rsi[i],
+      macd: macdRes.line[i],
+      signal: macdRes.signal[i],
+      hist: macdRes.hist[i],
+      histPrev: histPrev,
+      atr: atr[i],
+      swing: swing,
+      ema50Slope: ema50Slope,
+      trend: trend,
+      trendScore: trendScore,
+      lastVol: lastVol,
+      volAvg20: volAvg20,
+      volRatio: volRatio,
+      ema200Count: ema200.filter(isNum).length
+    };
+  }
+
+  /* ============================================================
+     SIGNAL ENGINE
+     A weighted score covers trend, RSI, MACD, price vs EMA 20,
+     pivot proximity and Fibonacci proximity. The verdict is a
+     technical analysis signal, not a forecast.
+     ============================================================ */
+
+  function buildSignal(ind, levels, fib, pivots, currentPrice) {
+    const price = isNum(currentPrice) ? currentPrice : ind.price;
+    const atr = ind.atr;
+    const atrRef = (isNum(atr) && atr > 0) ? atr : price * 0.005;
+    const reasons = [];
+    let score = 0;
+
+    function add(points, text, tone) {
+      score += points;
+      reasons.push({ points: points, text: text, tone: tone });
+    }
+
+    /* 1. Trend: price vs EMA 50 and EMA 200, plus the EMA 50 slope. */
+    const trendParts = [];
+    if (isNum(ind.ema50)) {
+      trendParts.push("price is " + (price > ind.ema50 ? "above" : "below") +
+        " EMA 50 (" + fmt2(ind.ema50) + ")");
+    }
+    if (isNum(ind.ema200)) {
+      trendParts.push((price > ind.ema200 ? "above" : "below") +
+        " EMA 200 (" + fmt2(ind.ema200) + ")");
+    }
+    if (isNum(ind.ema50Slope)) {
+      trendParts.push("EMA 50 is " + (ind.ema50Slope > 0 ? "rising" : "falling"));
+    }
+    const trendText = trendParts.length
+      ? "Trend: " + trendParts.join(", ") + "."
+      : "Trend: not enough EMA data yet.";
+
+    if (ind.trendScore >= 2) {
+      add(3, trendText + " The EMA structure is bullish.", "bull");
+    } else if (ind.trendScore <= -2) {
+      add(-3, trendText + " The EMA structure is bearish.", "bear");
+    } else if (ind.trendScore > 0) {
+      add(1, trendText + " The EMA structure has a mild bullish bias.", "bull");
+    } else if (ind.trendScore < 0) {
+      add(-1, trendText + " The EMA structure has a mild bearish bias.", "bear");
+    } else {
+      add(0, trendText + " The EMA structure is mixed.", "neutral");
+    }
+
+    /* 2. RSI 14: mean-reversion bias at the extremes. */
+    if (isNum(ind.rsi)) {
+      const r = ind.rsi.toFixed(1);
+      if (ind.rsi <= 30) {
+        add(1.5, "RSI 14 is " + r + " (oversold). A relief bounce is possible, but oversold can persist in a strong downtrend.", "bull");
+      } else if (ind.rsi >= 70) {
+        add(-1.5, "RSI 14 is " + r + " (overbought). A pullback is possible, but overbought can persist in a strong uptrend.", "bear");
+      } else if (ind.rsi >= 55) {
+        add(0.5, "RSI 14 is " + r + " and leaning bullish.", "bull");
+      } else if (ind.rsi <= 45) {
+        add(-0.5, "RSI 14 is " + r + " and leaning bearish.", "bear");
+      } else {
+        add(0, "RSI 14 is " + r + " (neutral).", "neutral");
+      }
+    } else {
+      add(0, "RSI 14 is not available yet.", "neutral");
+    }
+
+    /* 3. MACD 12/26/9: line vs signal and histogram direction. */
+    if (isNum(ind.macd) && isNum(ind.signal) && isNum(ind.hist)) {
+      if (ind.hist > 0 && ind.macd > ind.signal) {
+        add(1.5, "MACD is " + ind.macd.toFixed(2) + ", above its signal line at " +
+          ind.signal.toFixed(2) + ". Momentum is bullish.", "bull");
+        if (isNum(ind.histPrev) && ind.hist > ind.histPrev) {
+          add(0.5, "The MACD histogram is expanding, which supports the bullish move.", "bull");
+        }
+      } else if (ind.hist < 0 && ind.macd < ind.signal) {
+        add(-1.5, "MACD is " + ind.macd.toFixed(2) + ", below its signal line at " +
+          ind.signal.toFixed(2) + ". Momentum is bearish.", "bear");
+        if (isNum(ind.histPrev) && ind.hist < ind.histPrev) {
+          add(-0.5, "The MACD histogram is expanding to the downside, which supports the bearish move.", "bear");
+        }
+      } else {
+        add(0, "MACD is flat or crossing its signal line. Momentum is unclear.", "neutral");
+      }
+    } else {
+      add(0, "MACD is not available yet.", "neutral");
+    }
+
+    /* 4. Price vs the short-term EMA 20. */
+    if (isNum(ind.ema20)) {
+      if (price > ind.ema20) {
+        add(0.75, "Price is above the short-term EMA 20 at " + fmt2(ind.ema20) + ".", "bull");
+      } else {
+        add(-0.75, "Price is below the short-term EMA 20 at " + fmt2(ind.ema20) + ".", "bear");
+      }
+    } else {
+      add(0, "EMA 20 is not available yet.", "neutral");
+    }
+
+    /* 5. Pivot proximity: support test, resistance test, or pivot side. */
+    if (levels && pivots) {
+      const nearS = levels.sup.length ? levels.sup[0] : null;
+      const nearR = levels.res.length ? levels.res[0] : null;
+      const dS = nearS ? Math.abs(price - nearS.value) : Infinity;
+      const dR = nearR ? Math.abs(price - nearR.value) : Infinity;
+
+      if (nearS && dS <= atrRef * 0.5 && dS <= dR) {
+        add(1, "Pivot check: price is testing support at " + fmt2(nearS.value) +
+          " (" + nearS.names.join(" / ") + "), about " + pips(dS) + " pips away.", "bull");
+      } else if (nearR && dR <= atrRef * 0.5) {
+        add(-1, "Pivot check: price is testing resistance at " + fmt2(nearR.value) +
+          " (" + nearR.names.join(" / ") + "), about " + pips(dR) + " pips away.", "bear");
+      } else if (isNum(pivots.p)) {
+        const above = price > pivots.p;
+        add(above ? 0.5 : -0.5, "Pivot check: price is " + (above ? "above" : "below") +
+          " the daily pivot at " + fmt2(pivots.p) + ".", above ? "bull" : "bear");
+      }
+    } else {
+      add(0, "Pivot levels are not available yet.", "neutral");
+    }
+
+    /* 6. Fibonacci proximity to the 50-candle swing. */
+    if (fib && fib.all.length) {
+      let nearest = null;
+      for (let i = 0; i < fib.all.length; i++) {
+        const lv = fib.all[i];
+        const d = Math.abs(price - lv.price);
+        if (!nearest || d < nearest.dist) nearest = { level: lv, dist: d };
+      }
+
+      if (nearest && nearest.dist <= atrRef * 0.5) {
+        const lv = nearest.level;
+        if (lv.kind === "ret") {
+          const bull = fib.up;
+          add(bull ? 0.75 : -0.75,
+            "Fibonacci: price is near the " + lv.ratio + "% retracement at " +
+            fmt2(lv.price) + ", a potential " + (bull ? "support" : "resistance") +
+            " in this " + (fib.up ? "up" : "down") + " swing.",
+            bull ? "bull" : "bear");
+        } else {
+          const bull = fib.up;
+          add(bull ? 0.5 : -0.5,
+            "Fibonacci: price is near the " + lv.ratio + "% extension at " +
+            fmt2(lv.price) + ", showing " + (bull ? "upside" : "downside") + " momentum.",
+            bull ? "bull" : "bear");
+        }
+      } else {
+        add(0, "Fibonacci: price is not close to a key level" +
+          (nearest ? " (nearest is " + nearest.level.ratio + "% at " + fmt2(nearest.level.price) + ")." : "."),
+          "neutral");
+      }
+    } else {
+      add(0, "Fibonacci levels are not available yet.", "neutral");
+    }
+
+    /* 7. Tick volume context. Informational only, not scored. */
+    if (isNum(ind.volRatio) && isNum(ind.lastVol)) {
+      if (ind.volRatio >= 1.2) {
+        reasons.push({
+          points: 0,
+          text: "Tick volume: the latest candle is " + ind.volRatio.toFixed(1) + "\u00d7 its 20-bar average.",
+          tone: "neutral"
+        });
+      } else if (ind.volRatio <= 0.6) {
+        reasons.push({
+          points: 0,
+          text: "Tick volume: the latest candle is quiet at " + ind.volRatio.toFixed(1) + "\u00d7 its 20-bar average.",
+          tone: "neutral"
+        });
+      }
+    }
+
+    score = clamp(score, -10, 10);
+
+    let verdict = "Neutral";
+    if (score >= 6) verdict = "Strong Buy";
+    else if (score >= 3) verdict = "Buy";
+    else if (score <= -6) verdict = "Strong Sell";
+    else if (score <= -3) verdict = "Sell";
+
+    const confidence = Math.round(clamp(50 + Math.abs(score) / 9 * 45, 50, 95));
+
+    let tone = "neutral";
+    if (verdict === "Buy" || verdict === "Strong Buy") tone = "buy";
+    if (verdict === "Sell" || verdict === "Strong Sell") tone = "sell";
+
+    return {
+      verdict: verdict,
+      score: score,
+      confidence: confidence,
+      tone: tone,
+      reasons: reasons.slice(0, 7)
+    };
+  }
+
+  function planDirection(signal, ind, pivots) {
+    if (signal.verdict.indexOf("Buy") !== -1) return 1;
+    if (signal.verdict.indexOf("Sell") !== -1) return -1;
+    if (ind.trendScore >= 0.5) return 1;
+    if (ind.trendScore <= -0.5) return -1;
+    if (pivots && isNum(pivots.p)) return ind.price >= pivots.p ? 1 : -1;
+    if (isNum(ind.ema50)) return ind.price >= ind.ema50 ? 1 : -1;
+    return 1;
+  }
+
+  /**
+   * Build a long or short plan.
+   * - Stop loss uses 1.5x ATR by default. If the nearest 50-candle swing
+   *   is closer than that but at least 0.5x ATR away, the swing is used.
+   *   This keeps risk capped at 1.5x ATR instead of using a distant swing.
+   * - Targets are the nearest structural levels within 0.6R of 1.5R,
+   *   2.5R and 4R. If no level is close, the R multiple is used.
+   * - Every target is at least 1.5R away, so the minimum reward-to-risk
+   *   is 1:1.5.
+   */
+  function buildTradePlan(dir, entry, ind, levels, fib, conditional) {
+    const atr = ind.atr;
+    if (!isNum(atr) || atr <= 0 || !isNum(entry)) return null;
+
+    const buffer = Math.max(atr * 0.1, 0.05);
+    const swing = ind.swing;
+    let sl;
+    let slBasis;
+
+    if (dir === 1) {
+      const atrStop = entry - 1.5 * atr;
+      const swingStop = (swing && isNum(swing.low)) ? swing.low - buffer : null;
+      const swingDist = swingStop != null ? entry - swingStop : -Infinity;
+      if (swingStop != null && swingStop > atrStop && swingDist >= atr * 0.5) {
+        sl = swingStop;
+        slBasis = "50-candle swing low";
+      } else {
+        sl = atrStop;
+        slBasis = "1.5\u00d7ATR";
+      }
+    } else {
+      const atrStop = entry + 1.5 * atr;
+      const swingStop = (swing && isNum(swing.high)) ? swing.high + buffer : null;
+      const swingDist = swingStop != null ? swingStop - entry : -Infinity;
+      if (swingStop != null && swingStop < atrStop && swingDist >= atr * 0.5) {
+        sl = swingStop;
+        slBasis = "50-candle swing high";
+      } else {
+        sl = atrStop;
+        slBasis = "1.5\u00d7ATR";
+      }
+    }
+
+    const risk = Math.abs(entry - sl);
+    if (!(risk > 0)) return null;
+
+    const structural = [];
+    if (levels) {
+      const src = dir === 1 ? levels.res : levels.sup;
+      for (let i = 0; i < src.length; i++) structural.push(src[i].value);
+    }
+    if (fib) {
+      for (let i = 0; i < fib.exts.length; i++) structural.push(fib.exts[i].price);
+    }
+
+    const valid = structural
+      .filter(function (v) {
+        if (!isNum(v)) return false;
+        return dir === 1 ? v > entry + 1e-9 : v < entry - 1e-9;
+      })
+      .sort(function (a, b) {
+        return dir === 1 ? a - b : b - a;
+      });
+
+    const targets = [];
+    const used = [];
+    const ideals = [1.5, 2.5, 4.0];
+
+    for (let k = 0; k < ideals.length; k++) {
+      const ideal = entry + dir * risk * ideals[k];
+      let pick = null;
+
+      for (let i = 0; i < valid.length; i++) {
+        const v = valid[i];
+        if (used.some(function (u) { return Math.abs(u - v) < 0.02; })) continue;
+        const rr = Math.abs(v - entry) / risk;
+        if (rr < 1.5 - 1e-9) continue;
+        if (Math.abs(v - ideal) <= risk * 0.6) {
+          pick = v;
+          break;
+        }
+      }
+
+      if (pick == null) pick = ideal;
+      if (!used.some(function (u) { return Math.abs(u - pick) < 0.02; })) {
+        targets.push(pick);
+        used.push(pick);
+      }
+    }
+
+    let guard = 0;
+    while (targets.length < 3 && guard < 10) {
+      guard++;
+      const mult = [1.5, 2.5, 4.0, 5.0, 6.0][targets.length] || (targets.length + 1.5);
+      const v = entry + dir * risk * mult;
+      if (!targets.some(function (t) { return Math.abs(t - v) < 0.02; })) {
+        targets.push(v);
+      }
+    }
+
+    targets.sort(function (a, b) {
+      return dir === 1 ? a - b : b - a;
+    });
+
+    const tps = targets.slice(0, 3).map(function (tp) {
+      return {
+        price: tp,
+        rr: Math.abs(tp - entry) / risk,
+        pips: pips(tp - entry)
+      };
+    });
+
+    return {
+      dir: dir,
+      entry: entry,
+      sl: sl,
+      slBasis: slBasis,
+      risk: risk,
+      riskPips: pips(risk),
+      tps: tps,
+      conditional: !!conditional
+    };
+  }
+
+  function analyse() {
+    if (!state.candles.length) return null;
+
+    const ind = computeIndicators(state.candles);
+    const pivots = state.daily.length
+      ? classicPivots(state.daily[state.daily.length - 1])
+      : null;
+
+    const currentPrice = (state.live && isNum(state.live.price))
+      ? state.live.price
+      : ind.price;
+
+    const levels = buildLevels(currentPrice, pivots, ind.swing);
+    const fib = fibLevels(ind.swing);
+    const signal = buildSignal(ind, levels, fib, pivots, currentPrice);
+    const dir = planDirection(signal, ind, pivots);
+    const conditional = signal.verdict === "Neutral";
+    const plan = buildTradePlan(dir, currentPrice, ind, levels, fib, conditional);
+
+    return {
+      ind: ind,
+      pivots: pivots,
+      levels: levels,
+      fib: fib,
+      signal: signal,
+      plan: plan,
+      entry: currentPrice,
+      conditional: conditional
+    };
+  }
+
+  /* ============================================================
+     RENDERING
+     ============================================================ */
+
+  function verdictClass(v) {
+    if (v === "Strong Buy") return "strong-buy";
+    if (v === "Buy") return "buy";
+    if (v === "Strong Sell") return "strong-sell";
+    if (v === "Sell") return "sell";
+    return "neutral";
+  }
+
+  function planRow(label, sub, value, cls, extra) {
+    return '<div class="xau-plan-row">' +
+      '<div class="xau-plan-label"><span class="k">' + label + '</span><span class="s">' + sub + '</span></div>' +
+      '<div class="xau-plan-value ' + cls + '">' + value +
+        (extra ? '<small>' + extra + '</small>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function indItem(label, sub, value, tone, note) {
+    const toneText = tone === "bull" ? "Bullish" : tone === "bear" ? "Bearish" : "Neutral";
+    return '<div class="xau-ind-item">' +
+      '<div class="xau-ind-top">' +
+        '<span class="xau-ind-label">' + label + '</span>' +
+        '<span class="xau-ind-tone ' + tone + '">' + toneText + '</span>' +
+      '</div>' +
+      '<div class="xau-ind-value">' + value + '</div>' +
+      '<div class="xau-ind-sub">' + sub + ' &middot; ' + note + '</div>' +
+    '</div>';
+  }
+
+  function renderAll() {
+    const a = analyse();
+    state.lastAnalysis = a;
+
+    renderPrice();
+    renderStatus();
+    renderError();
+    renderVerdict(a);
+    renderPlan(a);
+    renderLevels(a);
+    renderIndicators(a);
+    renderFib(a);
+    renderMeta(a);
+    renderChart(a);
+  }
+
+  function renderPrice() {
+    const priceEl = $("xau-price");
+    const changeEl = $("xau-change");
+    const tickEl = $("xau-tick-time");
+    const staleEl = $("xau-stale");
+    if (!priceEl || !changeEl || !tickEl || !staleEl) return;
+
+    const price = state.live ? state.live.price : null;
+    const stale = !!(state.errors.live && state.live);
+
+    priceEl.textContent = isNum(price)
+      ? fmt2(price)
+      : (state.loading ? "Loading\u2026" : "\u2014");
+    priceEl.classList.toggle("is-stale", stale);
+    staleEl.classList.toggle("show", stale);
+
+    if (state.live && state.prev24 && isNum(state.prev24.c) && state.prev24.c > 0) {
+      const diff = state.live.price - state.prev24.c;
+      const pct = (diff / state.prev24.c) * 100;
+      changeEl.textContent = fmtSigned(diff) + " (" + fmtPct(pct) + ") 24h";
+      changeEl.className = "xau-change " + (diff >= 0 ? "up" : "down");
+    } else {
+      changeEl.textContent = "\u2014";
+      changeEl.className = "xau-change";
+    }
+
+    if (state.live) {
+      tickEl.textContent = "Last 1-min bar " + fmtTime(state.live.t, true) +
+        " \u00b7 " + humanAge(state.live.t);
+    } else {
+      tickEl.textContent = state.loading ? "Waiting for data\u2026" : "No price available";
+    }
+  }
+
+  function renderStatus() {
+    if (state.errors.live && state.live) {
+      setStatus("Stale data \u2014 retrying", "error");
+      return;
+    }
+    if (state.errors.live) {
+      setStatus("Live data unavailable", "error");
+      return;
+    }
+    if (state.liveBusy) {
+      setStatus("Refreshing\u2026", "loading");
+      return;
+    }
+    if (!state.live) {
+      setStatus("Connecting\u2026", "loading");
+      return;
+    }
+
+    const age = Date.now() - (state.live.t + 60000);
+    if (age > 15 * 60 * 1000) {
+      setStatus("Market closed / delayed", "closed");
+      return;
+    }
+    if (state.errors.candles) {
+      setStatus("Live price \u00b7 candles stale", "error");
+      return;
+    }
+    setStatus("Live \u00b7 Dukascopy bid", "live");
+  }
+
+  function renderError() {
+    const box = $("xau-error");
+    const msg = $("xau-error-msg");
+    if (!box || !msg) return;
+
+    const problems = [];
+    if (state.errors.live) problems.push("Live price: " + state.errors.live);
+    if (state.errors.candles) problems.push("Candles: " + state.errors.candles);
+    if (state.errors.daily) problems.push("Daily pivots: " + state.errors.daily);
+    if (state.errors.hourly) problems.push("24h reference: " + state.errors.hourly);
+
+    if (!problems.length) {
+      box.classList.remove("show");
+      msg.textContent = "";
+      return;
+    }
+
+    const critical = !!(state.errors.live || state.errors.candles);
+    const hasOld = !!(state.live || state.candles.length);
+
+    if (critical) {
+      msg.textContent = problems.join(" ") +
+        (hasOld
+          ? " Showing the last known values \u2014 STALE DATA."
+          : " No cached values are available yet.");
+    } else {
+      msg.textContent = "Some reference data is unavailable (daily pivots or 24h change). The live price and candles are current.";
+    }
+    box.classList.add("show");
+  }
+
+  function renderVerdict(a) {
+    const signalEl = $("xau-signal");
+    const confEl = $("xau-conf-value");
+    const barEl = $("xau-conf-bar");
+    const reasonsEl = $("xau-reasons");
+    const noteEl = $("xau-verdict-note");
+    const tfEl = $("xau-verdict-tf");
+    if (!signalEl || !confEl || !barEl || !reasonsEl || !noteEl || !tfEl) return;
+
+    tfEl.textContent = TF[state.tf].label;
+
+    if (!a || !a.signal) {
+      signalEl.textContent = "Waiting\u2026";
+      signalEl.className = "xau-signal neutral";
+      confEl.textContent = "\u2014";
+      barEl.style.width = "0%";
+      barEl.className = "neutral";
+      reasonsEl.innerHTML = '<li><span class="xau-dot neutral" aria-hidden="true"></span><span>Waiting for candle data\u2026</span></li>';
+      noteEl.textContent = "Technical analysis signal \u2014 not a guarantee. Based on the last closed candle.";
+      return;
+    }
+
+    const s = a.signal;
+    signalEl.textContent = s.verdict;
+    signalEl.className = "xau-signal " + verdictClass(s.verdict);
+    confEl.textContent = s.confidence + "%";
+    barEl.style.width = s.confidence + "%";
+    barEl.className = s.tone;
+
+    const last = a.ind.lastBar;
+    let note = "Technical analysis signal \u2014 not a guarantee. Based on the last closed " +
+      TF[state.tf].label + " candle (" + fmtTime(last.t + TF[state.tf].ms, true) + " close).";
+    if (state.errors.candles) note += " Candle data is stale.";
+    noteEl.textContent = note;
+
+    reasonsEl.innerHTML = s.reasons.map(function (r) {
+      return '<li><span class="xau-dot ' + r.tone + '" aria-hidden="true"></span><span>' + r.text + '</span></li>';
+    }).join("");
+  }
+
+  function renderPlan(a) {
+    const sideEl = $("xau-plan-side");
+    const noteEl = $("xau-plan-note");
+    const rowsEl = $("xau-plan-rows");
+    const footEl = $("xau-plan-foot");
+    if (!sideEl || !noteEl || !rowsEl || !footEl) return;
+
+    if (!a || !a.plan) {
+      sideEl.textContent = "\u2014";
+      sideEl.className = "xau-plan-side";
+      noteEl.textContent = "Waiting for enough candle data to build a risk-managed plan.";
+      rowsEl.innerHTML = "";
+      footEl.textContent = "Stop loss uses 1.5\u00d7ATR or the nearest 50-candle swing, whichever is closer (minimum 0.5\u00d7ATR). Minimum reward-to-risk is 1:1.5.";
+      return;
+    }
+
+    const p = a.plan;
+    const long = p.dir === 1;
+
+    sideEl.textContent = (long ? "Long" : "Short") + (p.conditional ? " \u00b7 conditional" : "");
+    sideEl.className = "xau-plan-side " +
+      (p.conditional ? "conditional" : (long ? "long" : "short"));
+
+    noteEl.textContent = p.conditional
+      ? "The signal is Neutral. This conditional plan follows the prevailing trend; wait for a close in the plan direction before acting."
+      : "Entry is the current price. Stop and targets use ATR, the nearest 50-candle swing and nearby levels.";
+
+    let html = "";
+    html += planRow("Entry (market)", "At current price", fmt2(p.entry), "entry", "");
+    html += planRow("Stop loss", p.slBasis + " \u00b7 " + p.riskPips + " pips risk", fmt2(p.sl), "sl", "");
+
+    for (let i = 0; i < p.tps.length; i++) {
+      const tp = p.tps[i];
+      html += planRow("TP" + (i + 1), tp.pips + " pips", fmt2(tp.price), "tp", tp.rr.toFixed(2) + "R");
+    }
+
+    rowsEl.innerHTML = html;
+
+    const rr1 = p.tps.length ? p.tps[0].rr.toFixed(2) : "\u2014";
+    footEl.textContent = "Risk: " + fmt2(p.risk) + " (" + p.riskPips +
+      " pips). Reward-to-risk at TP1: 1:" + rr1 +
+      ". Stop uses 1.5\u00d7ATR or the nearest 50-candle swing, whichever is closer; every target is at least 1.5R.";
+  }
+
+  function renderLevels(a) {
+    const resEl = $("xau-res");
+    const supEl = $("xau-sup");
+    const pivotEl = $("xau-pivot-note");
+    if (!resEl || !supEl || !pivotEl) return;
+
+    if (!a || !a.levels) {
+      resEl.innerHTML = '<div class="xau-note">Waiting for levels\u2026</div>';
+      supEl.innerHTML = '<div class="xau-note">Waiting for levels\u2026</div>';
+      pivotEl.textContent = "Daily pivots use the previous completed daily candle.";
+      return;
+    }
+
+    const price = a.entry;
+    const atr = a.ind.atr;
+    const near = isNum(atr) && atr > 0 ? atr * 0.25 : price * 0.001;
+
+    function group(arr, side) {
+      if (!arr.length) {
+        return '<div class="xau-note">No ' + side + ' levels are available.</div>';
+      }
+      return arr.slice(0, 6).map(function (lv) {
+        const isNear = Math.abs(lv.value - price) <= near;
+        return '<div class="xau-level ' + (side === "resistance" ? "res" : "sup") +
+          (isNear ? " is-near" : "") + '">' +
+          '<span class="xau-level-name">' + lv.names.join(" / ") + '</span>' +
+          '<span class="xau-level-price">' + fmt2(lv.value) + '</span>' +
+          '<span class="xau-level-dist">' + pips(lv.value - price) + ' pips</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    resEl.innerHTML = group(a.levels.res, "resistance");
+    supEl.innerHTML = group(a.levels.sup, "support");
+
+    if (a.pivots) {
+      const d = a.pivots.day;
+      pivotEl.textContent = "Daily pivot: " + fmt2(a.pivots.p) +
+        " \u00b7 previous day " + fmtDate(d.t) +
+        " (H " + fmt2(d.h) + " / L " + fmt2(d.l) + " / C " + fmt2(d.c) + ").";
+    } else {
+      pivotEl.textContent = "Daily pivots are unavailable; swing levels are still shown.";
+    }
+  }
+
+  function renderIndicators(a) {
+    const grid = $("xau-ind-grid");
+    const tfEl = $("xau-ind-tf");
+    if (!grid) return;
+    if (tfEl) tfEl.textContent = TF[state.tf].label;
+
+    if (!a) {
+      grid.innerHTML = '<div class="xau-note">Waiting for indicators\u2026</div>';
+      return;
+    }
+
+    const ind = a.ind;
+    const price = a.entry;
+    const items = [];
+
+    const rsiTone = ind.rsi == null ? "neutral" : ind.rsi >= 70 ? "bear" : ind.rsi <= 30 ? "bull" : "neutral";
+    const rsiNote = ind.rsi == null ? "Not enough data" : ind.rsi <= 30 ? "Oversold" : ind.rsi >= 70 ? "Overbought" : "Neutral zone";
+    items.push(indItem("RSI 14", "Wilder", ind.rsi == null ? "\u2014" : ind.rsi.toFixed(1), rsiTone, rsiNote));
+
+    const macdTone = ind.hist == null ? "neutral" : ind.hist > 0 ? "bull" : ind.hist < 0 ? "bear" : "neutral";
+    const macdValue = (ind.macd == null || ind.signal == null)
+      ? "\u2014"
+      : ind.macd.toFixed(2) + " / " + ind.signal.toFixed(2);
+    items.push(indItem("MACD 12,26,9", "Line / signal", macdValue, macdTone,
+      ind.hist == null ? "Not enough data" : "Hist " + ind.hist.toFixed(2)));
+
+    const e20Tone = ind.ema20 == null ? "neutral" : price > ind.ema20 ? "bull" : "bear";
+    items.push(indItem("EMA 20", "Short-term", fmt2(ind.ema20), e20Tone,
+      ind.ema20 == null ? "Not enough data" : price > ind.ema20 ? "Price above" : "Price below"));
+
+    const e50Tone = ind.ema50 == null ? "neutral" : price > ind.ema50 ? "bull" : "bear";
+    items.push(indItem("EMA 50", "Medium-term", fmt2(ind.ema50), e50Tone,
+      ind.ema50 == null ? "Not enough data" : price > ind.ema50 ? "Price above" : "Price below"));
+
+    const e200Tone = ind.ema200 == null ? "neutral" : price > ind.ema200 ? "bull" : "bear";
+    items.push(indItem("EMA 200", "Long-term", fmt2(ind.ema200), e200Tone,
+      ind.ema200 == null ? "Needs 200 candles" : price > ind.ema200 ? "Price above" : "Price below"));
+
+    const smaTone = ind.sma50 == null ? "neutral" : price > ind.sma50 ? "bull" : "bear";
+    items.push(indItem("SMA 50", "Simple average", fmt2(ind.sma50), smaTone,
+      ind.sma50 == null ? "Not enough data" : price > ind.sma50 ? "Price above" : "Price below"));
+
+    const atrPct = (ind.atr != null && ind.price)
+      ? (ind.atr / ind.price * 100).toFixed(2) + "% of price"
+      : "Not enough data";
+    items.push(indItem("ATR 14", "Wilder volatility", fmt2(ind.atr), "neutral", atrPct));
+
+    const trendTone = ind.trend.indexOf("Bullish") === 0 ? "bull"
+      : ind.trend.indexOf("Bearish") === 0 ? "bear" : "neutral";
+    items.push(indItem("Trend", "EMA 50/200 + slope", ind.trend, trendTone,
+      ind.ema200 == null ? "EMA 200 unavailable" : "Score " + ind.trendScore.toFixed(1)));
+
+    const volNote = ind.lastVol == null
+      ? "Feed did not supply it"
+      : (ind.volRatio != null ? ind.volRatio.toFixed(1) + "\u00d7 20-bar avg" : "20-bar avg unavailable");
+    items.push(indItem("Volume", "Tick volume",
+      ind.lastVol == null ? "Not available" : ind.lastVol.toFixed(4), "neutral", volNote));
+
+    grid.innerHTML = items.join("");
+  }
+
+  function renderFib(a) {
+    const biasEl = $("xau-fib-bias");
+    const noteEl = $("xau-fib-note");
+    const retEl = $("xau-fib-ret");
+    const extEl = $("xau-fib-ext");
+    if (!biasEl || !noteEl || !retEl || !extEl) return;
+
+    if (!a || !a.fib) {
+      biasEl.textContent = "\u2014";
+      noteEl.textContent = "Not enough swing data to calculate Fibonacci levels.";
+      retEl.innerHTML = "";
+      extEl.innerHTML = "";
+      return;
+    }
+
+    const f = a.fib;
+    const price = a.entry;
+    let nearest = null;
+    for (let i = 0; i < f.all.length; i++) {
+      const d = Math.abs(f.all[i].price - price);
+      if (!nearest || d < nearest.dist) nearest = { lv: f.all[i], dist: d };
+    }
+
+    biasEl.textContent = f.up ? "Up swing" : "Down swing";
+    if (nearest) {
+      noteEl.textContent = "Measured from the 50-candle " +
+        (f.up
+          ? "low " + fmt2(f.low) + " to high " + fmt2(f.high)
+          : "high " + fmt2(f.high) + " to low " + fmt2(f.low)) +
+        ". Nearest: " + nearest.lv.ratio + "% at " + fmt2(nearest.lv.price) +
+        " (" + pips(nearest.dist) + " pips away).";
+    } else {
+      noteEl.textContent = "Measured from the last 50 candles.";
+    }
+
+    function rows(list) {
+      return list.map(function (lv) {
+        const isNear = nearest && Math.abs(lv.price - nearest.lv.price) < 0.005;
+        return '<div class="xau-fib-row' + (isNear ? " is-near" : "") + '">' +
+          '<span class="xau-fib-pct">' + lv.ratio.toFixed(1) + '%</span>' +
+          '<span class="xau-fib-price">' + fmt2(lv.price) + '</span>' +
+          '<span class="xau-fib-dist">' + pips(lv.price - price) + ' pips</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    retEl.innerHTML = rows(f.rets);
+    extEl.innerHTML = rows(f.exts);
+  }
+
+  function renderMeta(a) {
+    const updatedEl = $("xau-last-updated");
+    const closeEl = $("xau-candle-close");
+    const rangeEl = $("xau-chart-range");
+    if (!updatedEl || !closeEl || !rangeEl) return;
+
+    updatedEl.textContent = state.liveAt ? fmtTime(state.liveAt, true) : "\u2014";
+
+    if (state.lastCandleT) {
+      closeEl.textContent = fmtTime(state.lastCandleT + TF[state.tf].ms, true);
+    } else {
+      closeEl.textContent = "\u2014";
+    }
+
+    if (a && a.ind && a.ind.bars.length) {
+      const bars = a.ind.bars;
+      const start = Math.max(0, bars.length - 120);
+      rangeEl.textContent = "Last " + (bars.length - start) + " " + TF[state.tf].label +
+        " closes \u00b7 " + fmtDate(bars[start].t) + " \u2013 " + fmtDate(bars[bars.length - 1].t);
+    } else {
+      rangeEl.textContent = "Waiting for candle data\u2026";
+    }
+  }
+
+  /* ============================================================
+     CHART
+     Canvas close-line chart with EMA 20, EMA 50 and the nearest
+     support, resistance and pivot levels. The chart is redrawn on
+     resize and on every data refresh.
+     ============================================================ */
+
+  let chartLastWidth = 0;
+
+  function fillRoundRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === "function") {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawChartMessage(ctx, w, h, text) {
+    ctx.fillStyle = "#a9b7c9";
+    ctx.font = '600 16px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, w / 2, h / 2);
+  }
+
+  function fmtChartDate(ms) {
+    try {
+      return new Date(ms).toLocaleDateString([], { day: "2-digit", month: "short" });
+    } catch (e) {
+      return new Date(ms).toISOString().slice(5, 10);
+    }
+  }
+
+  function renderChart(a) {
+    const canvas = $("xau-chart");
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    if (!wrap) return;
+
+    const cssW = Math.max(280, wrap.clientWidth || 320);
+    const cssH = Math.max(220, wrap.clientHeight || 260);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pxW = Math.round(cssW * dpr);
+    const pxH = Math.round(cssH * dpr);
+
+    if (canvas.width !== pxW) canvas.width = pxW;
+    if (canvas.height !== pxH) canvas.height = pxH;
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.fillStyle = "#070c13";
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const font = '600 16px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    const fontBold = '800 16px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    const pad = { top: 34, right: 92, bottom: state.tf === "1d" ? 38 : 50, left: 10 };
+    const plotW = cssW - pad.left - pad.right;
+    const plotH = cssH - pad.top - pad.bottom;
+
+    if (plotW < 40 || plotH < 40) return;
+
+    if (!a || !a.ind || !a.ind.bars.length) {
+      drawChartMessage(ctx, cssW, cssH, "Waiting for live candle data\u2026");
+      canvas.setAttribute("aria-label", "Chart is waiting for XAUUSD candle data.");
+      return;
+    }
+
+    const allBars = a.ind.bars;
+    const start = Math.max(0, allBars.length - 120);
+    const bars = allBars.slice(start);
+    const closes = bars.map(function (b) { return b.c; });
+    const n = bars.length;
+    const ema20 = a.ind.ema20Series.slice(start);
+    const ema50 = a.ind.ema50Series.slice(start);
+
+    const sr = [];
+    if (a.levels && a.levels.res.length) {
+      sr.push({
+        value: a.levels.res[0].value,
+        color: "#f87171",
+        label: "R " + fmt2(a.levels.res[0].value)
+      });
+    }
+    if (a.levels && a.levels.sup.length) {
+      sr.push({
+        value: a.levels.sup[0].value,
+        color: "#34d399",
+        label: "S " + fmt2(a.levels.sup[0].value)
+      });
+    }
+    if (a.pivots && isNum(a.pivots.p)) {
+      const duplicate = sr.some(function (lv) {
+        return Math.abs(lv.value - a.pivots.p) < 0.01;
+      });
+      if (!duplicate) {
+        sr.push({
+          value: a.pivots.p,
+          color: "#94a3b8",
+          label: "P " + fmt2(a.pivots.p)
+        });
+      }
+    }
+
+    const vals = closes.slice();
+    for (let i = 0; i < ema20.length; i++) if (isNum(ema20[i])) vals.push(ema20[i]);
+    for (let i = 0; i < ema50.length; i++) if (isNum(ema50[i])) vals.push(ema50[i]);
+    for (let i = 0; i < sr.length; i++) if (isNum(sr[i].value)) vals.push(sr[i].value);
+
+    let min = Math.min.apply(null, vals);
+    let max = Math.max.apply(null, vals);
+    if (!isFinite(min) || !isFinite(max)) {
+      drawChartMessage(ctx, cssW, cssH, "Chart data is unavailable.");
+      return;
+    }
+    if (max - min < 0.01) {
+      max += 0.5;
+      min -= 0.5;
+    }
+    const rawRange = max - min;
+    min -= rawRange * 0.08;
+    max += rawRange * 0.08;
+
+    function x(i) {
+      return pad.left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+    }
+
+    function y(v) {
+      return pad.top + ((max - v) / (max - min)) * plotH;
+    }
+
+    /* Horizontal grid and price labels. */
+    ctx.font = font;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const gridLines = 4;
+    for (let i = 0; i <= gridLines; i++) {
+      const v = min + (max - min) * i / gridLines;
+      const yy = y(v);
+      ctx.strokeStyle = "rgba(148,163,184,.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yy);
+      ctx.lineTo(cssW - pad.right, yy);
+      ctx.stroke();
+      ctx.fillStyle = "#a9b7c9";
+      ctx.fillText(fmt2(v), cssW - pad.right + 8, yy);
+    }
+
+    /* Time labels: two lines for intraday so dates are not ambiguous. */
+    const labelCount = cssW < 520 ? 2 : 4;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < labelCount; i++) {
+      const idx = labelCount === 1 ? 0 : Math.round(i * (n - 1) / (labelCount - 1));
+      const lx = Math.max(32, x(idx));
+      ctx.fillStyle = "#a9b7c9";
+      if (state.tf === "1d") {
+        ctx.fillText(fmtChartDate(bars[idx].t), lx, cssH - pad.bottom + 10);
+      } else {
+        ctx.fillText(fmtChartDate(bars[idx].t), lx, cssH - pad.bottom + 6);
+        ctx.fillStyle = "#7f8ea3";
+        ctx.fillText(fmtShortTime(bars[idx].t), lx, cssH - pad.bottom + 24);
+      }
+    }
+
+    /* Soft fill under the close line. */
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const xx = x(i);
+      const yy = y(closes[i]);
+      if (i === 0) ctx.moveTo(xx, yy);
+      else ctx.lineTo(xx, yy);
+    }
+    ctx.lineTo(x(n - 1), pad.top + plotH);
+    ctx.lineTo(x(0), pad.top + plotH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+    grad.addColorStop(0, "rgba(246,196,83,.18)");
+    grad.addColorStop(1, "rgba(246,196,83,0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    function drawSeries(values, color, width) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < values.length; i++) {
+        if (!isNum(values[i])) { started = false; continue; }
+        const xx = x(i);
+        const yy = y(values[i]);
+        if (!started) { ctx.moveTo(xx, yy); started = true; }
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    ctx.setLineDash([]);
+    drawSeries(ema20, "#60a5fa", 1.6);
+    drawSeries(ema50, "#c084fc", 1.6);
+
+    /* Close price line. */
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const xx = x(i);
+      const yy = y(closes[i]);
+      if (i === 0) ctx.moveTo(xx, yy);
+      else ctx.lineTo(xx, yy);
+    }
+    ctx.strokeStyle = "#f6c453";
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    /* Support, resistance and pivot lines. */
+    for (let i = 0; i < sr.length; i++) {
+      const lv = sr[i];
+      const yy = y(lv.value);
+      if (yy < pad.top || yy > pad.top + plotH) continue;
+
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = lv.color;
+      ctx.globalAlpha = 0.8;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yy);
+      ctx.lineTo(cssW - pad.right, yy);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = fontBold;
+      const tw = ctx.measureText(lv.label).width;
+      const bx = pad.left + 4;
+      const by = clamp(yy - 24, pad.top, pad.top + plotH - 22);
+      ctx.fillStyle = "rgba(7,12,19,.9)";
+      fillRoundRect(ctx, bx, by, tw + 12, 22, 6);
+      ctx.fillStyle = lv.color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(lv.label, bx + 6, by + 11);
+    }
+
+    /* Last close marker and price tag. */
+    const lastX = x(n - 1);
+    const lastY = y(closes[n - 1]);
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(246,196,83,.6)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const lastLabel = fmt2(closes[n - 1]);
+    ctx.font = fontBold;
+    const lw = ctx.measureText(lastLabel).width;
+    const tagX = cssW - pad.right + 4;
+    const tagY = clamp(lastY - 12, pad.top, pad.top + plotH - 24);
+    ctx.fillStyle = "#f6c453";
+    fillRoundRect(ctx, tagX, tagY, lw + 12, 24, 6);
+    ctx.fillStyle = "#151006";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lastLabel, tagX + 6, tagY + 12);
+
+    const support = a.levels && a.levels.sup.length ? fmt2(a.levels.sup[0].value) : "unavailable";
+    const resistance = a.levels && a.levels.res.length ? fmt2(a.levels.res[0].value) : "unavailable";
+    canvas.setAttribute("aria-label",
+      "XAUUSD " + TF[state.tf].label + " close chart. Last close " + fmt2(closes[n - 1]) +
+      ". Nearest support " + support + ". Nearest resistance " + resistance + ".");
+  }
+
+  function handleChartResize() {
+    const canvas = $("xau-chart");
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    if (!wrap) return;
+    const w = wrap.clientWidth || 0;
+    if (Math.abs(w - chartLastWidth) < 2) return;
+    chartLastWidth = w;
+    renderChart(state.lastAnalysis);
+  }
+
+  /* ============================================================
+     INITIALISATION AND EVENTS
+     ============================================================ */
+
+  function updateTfButtons() {
+    const btns = document.querySelectorAll("#xau-tool .xau-tf");
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].setAttribute(
+        "aria-pressed",
+        btns[i].getAttribute("data-tf") === state.tf ? "true" : "false"
+      );
+    }
+  }
+
+  function setTimeframe(tf) {
+    if (!TF[tf] || tf === state.tf) return;
+
+    state.tf = tf;
+    state.candles = [];
+    state.lastCandleT = 0;
+    state.lastAnalysis = null;
+    state.candleReq++;
+
+    updateTfButtons();
+    renderAll();
+    loadCandles(tf, true);
+    scheduleCandleRefresh();
+  }
+
+  function clearTimers() {
+    Object.keys(state.timers).forEach(function (key) {
+      if (state.timers[key]) {
+        clearTimeout(state.timers[key]);
+        state.timers[key] = null;
+      }
+    });
+  }
+
+  async function boot() {
+    updateTfButtons();
+    renderAll();
+    await loadAll();
+
+    scheduleLive();
+    scheduleCandleRefresh();
+    scheduleDailyRefresh();
+    scheduleHourlyRefresh();
+    updateCountdown();
+  }
+
+  function bindEvents() {
+    const btns = document.querySelectorAll("#xau-tool .xau-tf");
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        setTimeframe(this.getAttribute("data-tf"));
+      });
+    }
+
+    const retry = $("xau-retry");
+    if (retry) {
+      retry.addEventListener("click", function () {
+        clearTimers();
+        boot();
+      });
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      loadLive().then(scheduleLive);
+      if (state.candles.length && Date.now() >= state.lastCandleT + TF[state.tf].ms) {
+        loadCandles(state.tf, false);
+      }
+      handleChartResize();
+    });
+
+    window.addEventListener("resize", handleChartResize);
+
+    if (typeof ResizeObserver !== "undefined") {
+      const wrap = document.querySelector("#xau-tool .xau-chart-wrap");
+      if (wrap) {
+        const ro = new ResizeObserver(function () {
+          handleChartResize();
+        });
+        ro.observe(wrap);
+      }
+    }
+  }
+
+  bindEvents();
+  setInterval(updateCountdown, 500);
+  updateCountdown();
+  boot();
+})();
+</script>
+</body>
+</html>
